@@ -1,0 +1,3 @@
+{ "compilerOptions": { "target": "ES2022", "lib": ["dom", "dom.iterable", "ES2022"], "strict": true, "noUncheckedIndexedAccess": true,
+  "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx", "noEmit": true, "skipLibCheck": true,
+  "isolatedModules": true, "esModuleInterop": true, "resolveJsonModule": true, "allowJs": false, "incremental": false } }
