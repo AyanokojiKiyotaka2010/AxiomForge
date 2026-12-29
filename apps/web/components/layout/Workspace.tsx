@@ -1,7 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Header } from "./Header";
 import { TabPanel } from "./TabPanel";
+import { Selection } from "../graph/Selection";
+import { generateDemo, type GraphData } from "../../lib/graph/model";
+
+const GraphView = lazy(() => import("../graph/GraphView"));
 
 const sidebarTabs = [
   { name: "Overview", empty: "No repository analysed. Health, files, functions, dependencies and lines of code appear after analysis." },
@@ -19,6 +23,8 @@ type Drawer = "sidebar" | "inspector" | null;
 
 export function Workspace() {
   const [drawer, setDrawer] = useState<Drawer>(null);
+  const [demo, setDemo] = useState<GraphData | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(null); };
     window.addEventListener("keydown", close);
@@ -41,20 +47,32 @@ export function Workspace() {
           <div className="flex flex-wrap items-center justify-between gap-2 p-2">
             {toggle("sidebar", "Repository")}
             <div className="mx-auto flex gap-1" role="group" aria-label="Graph mode">
-              {["Folder", "Layer", "Churn", "Blast", "Code"].map((m) => <button key={m} disabled>{m}</button>)}
+              {["Folder", "Layer", "Churn", "Blast", "Code"].map((m) => (
+                <button key={m} disabled={!(demo && m === "Folder")} aria-pressed={!!demo && m === "Folder"}>{m}</button>
+              ))}
             </div>
             {toggle("inspector", "Inspector")}
           </div>
-          <div className="grid flex-1 place-items-center p-6 text-center text-muted">
-            <p>The architecture graph arrives in Phase 02A.</p>
-          </div>
-          <div className="absolute bottom-3 right-3 grid h-28 w-44 place-items-center border border-dashed border-line bg-panel text-[11px] text-muted">
-            Minimap (Phase 02B)
-          </div>
-          <p className="p-3 font-mono text-[11px] text-muted">0 files, 0 links</p>
+          {demo ? (
+            <Suspense fallback={<p role="status" className="flex-1 p-6 text-muted">Loading graph…</p>}>
+              <button className="mx-2 mb-2 self-start" onClick={() => { setDemo(null); setSelected([]); }}>Exit demo</button>
+              <GraphView data={demo} selected={selected} onSelect={setSelected} />
+            </Suspense>
+          ) : (
+            <>
+              <div className="grid flex-1 place-items-center p-6 text-center text-muted">
+                <div>
+                  <p className="mb-3">No repository loaded.</p>
+                  <button onClick={() => setDemo(generateDemo())}>Load demo data</button>
+                </div>
+              </div>
+              <p className="p-3 font-mono text-[11px] text-muted">0 files, 0 links</p>
+            </>
+          )}
         </main>
         <aside aria-label="Inspector" className={side("inspector", "right-0 border-l border-line")}>
           <button className="m-2 xl:hidden" onClick={() => setDrawer(null)}>Close</button>
+          {demo && selected.length > 0 && <Selection data={demo} selected={selected} onSelect={setSelected} />}
           <TabPanel label="Inspector" tabs={inspectorTabs} />
         </aside>
       </div>

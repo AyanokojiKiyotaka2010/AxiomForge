@@ -9,4 +9,5 @@ Autonomous codebase intelligence and engineering.
     npm run verify   # lint, type check, tests, production build
 
 Layout: `apps/web` (Next.js interface), `packages/contracts` (shared schemas).
-Phase 01 is the workspace shell. It loads and analyses nothing yet.
+The interactive graph runs on demo data only (**Load demo data**). No repository is loaded or analysed yet.
+Keys: `+` `-` zoom, `0` fit, `Ctrl+K` search, `Esc` clear, Shift/Ctrl+click multi-select.

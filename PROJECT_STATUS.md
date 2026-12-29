@@ -1,13 +1,14 @@
 # Project status
 
-Phase 01 (Foundation): delivered, **not yet accepted or merged**.
+Phase 01 (Foundation): treated as accepted on the user's go-ahead. **Merge into the user's `main` not verified here.**
+Phase 02A (Graph interaction): delivered, not yet accepted or merged.
 
-Working: three-panel shell, tabs, tablet drawers, repository address check, reset.
-Not built: repository loading, graph, minimap, analysis, AI, persistence.
+Working: shell, address check, demo graph (FOLDER mode, zoom, pan, fit, reset layout, drag, hover, selection,
+multi-select, direction highlighting, isolate, hide disconnected, search, counters, shortcuts, inspector sync).
+Not built: hulls, minimap, performance tests, repository loading, analysis, AI, persistence.
 
 Open limitations
-- The user's CodeFlow screenshot was not available, so visual matching against it is unverified.
-- Verified on Linux with headless Chromium only; not yet on Windows.
-- Inter and JetBrains Mono are used only if installed; fonts are not bundled.
-- No branch selector, commit SHA or authentication field yet (Phase 04 and later).
-- No end-to-end test suite yet (screenshots were a manual check).
+- The CodeFlow screenshot was never received; visual match is unverified.
+- Browser checks were a one-off scripted run on Linux, headless Chromium with software WebGL. Not committed; not run on Windows.
+- Performance is unmeasured (Phase 02B).
+- Touch dragging of nodes is not supported (tablet pan and zoom are Sigma's defaults, untested).

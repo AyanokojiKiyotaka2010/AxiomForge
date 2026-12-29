@@ -1,6 +1,6 @@
 # Axiom Forge: Phase Plan (revision 2)
 
-**Status: APPROVED. Phase 01 delivered, awaiting your acceptance.**
+**Status: APPROVED. Phase 02A delivered, awaiting your acceptance.**
 
 ## Starting point
 
@@ -22,6 +22,8 @@ Your CodeFlow screenshot is authoritative: Overview, Files and Recents tabs, a g
 6. **Human approval:** no patch is delivered without it; nothing is auto-merged.
 7. **GitHub archives** are fetched through a small Next.js server route.
 8. **Churn mode** waits for Git history (10).
+
+9. **Sigma.js 3.0** is pinned; moving to 4.x would be a separate, tested change.
 
 ## Core data contracts
 
