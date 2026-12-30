@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 02B
+- Faster large-graph layout and bulk position update; selection measured as 95th percentile.
+- Folder hulls, hub labels, interactive minimap and `npm run perf` benchmark.
+
 ## Phase 01
 - Workspaces, contracts package, dark workspace shell, tests and `npm run verify`.
 

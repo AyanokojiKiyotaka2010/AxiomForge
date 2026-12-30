@@ -15,7 +15,8 @@
     "typecheck": "tsc -p packages/contracts && tsc -p apps/web",
     "test": "vitest run",
     "build": "npm run build -w @axiom/web",
-    "verify": "npm run lint && npm run typecheck && npm test && npm run build"
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build",
+    "perf": "node perf/bench.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",
@@ -26,6 +27,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
     "jsdom": "31.3.0",
+    "playwright-core": "1.60.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
     "vitest": "5.1.2"

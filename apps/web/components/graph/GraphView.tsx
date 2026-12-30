@@ -1,7 +1,8 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import Graph from "graphology";
 import Sigma from "sigma";
+import { attachOverlay, MINI } from "./overlay";
 import { folderColor, type GraphData } from "../../lib/graph/model";
 import { highlighted, search, toggleSelection, visibleNodes, type Direction } from "../../lib/graph/queries";
 
@@ -10,7 +11,11 @@ interface Props { data: GraphData; selected: string[]; onSelect: (ids: string[])
 export default function GraphView({ data, selected, onSelect }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const sigma = useRef<Sigma | null>(null);
+  // The most connected files keep their label; others appear as you zoom in.
+  const hubs = useMemo(() => new Set([...data.nodes].sort((a, b) => b.size - a.size).slice(0, 12).map((n) => n.id)), [data]);
   const searchBox = useRef<HTMLInputElement>(null);
+  const mini = useRef<HTMLCanvasElement>(null);
+  const overlay = useRef<{ invalidate: () => void } | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const [direction, setDirection] = useState<Direction>("both");
   const [isolate, setIsolate] = useState(false);
@@ -25,8 +30,12 @@ export default function GraphView({ data, selected, onSelect }: Props) {
     setStatus("Laying out…");
     worker.onmessage = ({ data: positions }: MessageEvent<{ id: string; x: number; y: number }[]>) => {
       const graph = sigma.current?.getGraph();
-      for (const p of positions) graph?.mergeNodeAttributes(p.id, { x: p.x, y: p.y });
+      // One bulk update: per-node updates make Sigma react thousands of times.
+      const byId = new Map(positions.map((p) => [p.id, p]));
+      graph?.updateEachNodeAttributes((id, attrs) => ({ ...attrs, x: byId.get(id)!.x, y: byId.get(id)!.y }));
       sigma.current?.getCamera().animatedReset();
+      sigma.current?.once("afterRender", () => performance.mark("graph:settled"));
+      overlay.current?.invalidate();
       setStatus("");
       worker.terminate();
     };
@@ -36,6 +45,8 @@ export default function GraphView({ data, selected, onSelect }: Props) {
   }, [data]);
 
   useEffect(() => {
+    performance.clearMarks();
+    performance.mark("graph:start");
     const graph = new Graph({ type: "directed" });
     for (const n of data.nodes) graph.addNode(n.id, { x: n.x, y: n.y, size: n.size, label: n.label, color: folderColor(n.folder) });
     for (const l of data.links) graph.addDirectedEdge(l.source, l.target, { color: "#242b30", size: 0.6 });
@@ -50,6 +61,11 @@ export default function GraphView({ data, selected, onSelect }: Props) {
       return;
     }
     sigma.current = renderer;
+    overlay.current = attachOverlay(renderer, mini.current!, new Map(data.nodes.map((n) => [n.id, n.folder])));
+    renderer.once("afterRender", () => performance.mark("graph:rendered"));
+    renderer.scheduleRender();
+    // Used only by perf/bench.mjs.
+    Object.assign(window, { __bench: { select: (i: number) => onSelect([data.nodes[(i * 97) % data.nodes.length]!.id]) } });
     let dragged: string | null = null;
     let moved = false;
     renderer.on("enterNode", ({ node }) => setHover(node));
@@ -93,7 +109,7 @@ export default function GraphView({ data, selected, onSelect }: Props) {
       hidden: !shown.has(id),
       color: focus.length > 0 && !lit.has(id) ? "#2a3137" : attrs.color,
       label: focus.length > 0 && !lit.has(id) ? "" : attrs.label,
-      forceLabel: chosen.has(id) || id === hover,
+      forceLabel: chosen.has(id) || id === hover || (focus.length === 0 && hubs.has(id)),
       highlighted: false,
       zIndex: chosen.has(id) ? 1 : 0,
     }));
@@ -103,7 +119,8 @@ export default function GraphView({ data, selected, onSelect }: Props) {
       const active = (direction !== "incoming" && chosen.has(source!)) || (direction !== "outgoing" && chosen.has(target!));
       return active ? { ...attrs, color: chosen.has(source!) ? "#00e5a0" : "#29c8e8", size: 1.4 } : { ...attrs, hidden: true };
     });
-  }, [data, selected, hover, direction, isolate, hideDisconnected]);
+    overlay.current?.invalidate();
+  }, [data, selected, hover, direction, isolate, hideDisconnected, hubs]);
 
   const zoomIn = () => void sigma.current?.getCamera().animatedZoom();
   const zoomOut = () => void sigma.current?.getCamera().animatedUnzoom();
@@ -165,6 +182,8 @@ export default function GraphView({ data, selected, onSelect }: Props) {
       <div className="relative min-h-0 flex-1">
         <div ref={box} data-testid="graph-canvas" className="absolute inset-0" />
         <p className="pointer-events-none absolute left-3 top-2 border border-[#ffad45] bg-bg px-2 py-1 font-mono text-[11px] text-[#ffad45]">DEMO DATA: synthetic files, not a real repository</p>
+        <canvas ref={mini} data-testid="minimap" width={MINI.width} height={MINI.height} aria-label="Minimap"
+          className="absolute bottom-2 right-2 cursor-pointer touch-none border border-line bg-panel" />
         {status && <p role="status" className="absolute inset-x-0 top-10 text-center text-muted">{status}</p>}
         {hovered && (
           <p className="pointer-events-none absolute bottom-2 left-3 border border-line bg-panel2 px-2 py-1 font-mono text-[11px]">

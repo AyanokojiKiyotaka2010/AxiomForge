@@ -1,14 +1,12 @@
 # Project status
 
-Phase 01 (Foundation): treated as accepted on the user's go-ahead. **Merge into the user's `main` not verified here.**
-Phase 02A (Graph interaction): delivered, not yet accepted or merged.
+Phase 01 and 02A: accepted and merged (tags `phase-01-accepted`, `phase-02a-accepted`).
+Phase 02B (clusters, minimap, performance): **pending verification** until the benchmark passes on your machine.
 
-Working: shell, address check, demo graph (FOLDER mode, zoom, pan, fit, reset layout, drag, hover, selection,
-multi-select, direction highlighting, isolate, hide disconnected, search, counters, shortcuts, inspector sync).
-Not built: hulls, minimap, performance tests, repository loading, analysis, AI, persistence.
+Working: everything in 02A, plus folder hulls, hub labels, minimap (click and drag), benchmark script.
+Not built: repository loading, analysis, AI, persistence.
 
 Open limitations
 - The CodeFlow screenshot was never received; visual match is unverified.
-- Browser checks were a one-off scripted run on Linux, headless Chromium with software WebGL. Not committed; not run on Windows.
-- Performance is unmeasured (Phase 02B).
-- Touch dragging of nodes is not supported (tablet pan and zoom are Sigma's defaults, untested).
+- Performance budgets are unconfirmed (see docs/performance.md).
+- Frame and latency figures are limited by the display refresh interval.

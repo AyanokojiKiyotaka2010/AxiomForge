@@ -17,7 +17,7 @@ function random(seed: number) {
 }
 
 /** Synthetic data. It describes no real repository. */
-export function generateDemo(count = 110, seed = 7): GraphData {
+export function generateDemo(count = 110, seed = 7, perNode?: number): GraphData {
   const next = random(seed);
   const pick = (n: number) => Math.floor(next() * n);
   const nodes: GraphNode[] = Array.from({ length: count }, (_, i) => {
@@ -33,12 +33,13 @@ export function generateDemo(count = 110, seed = 7): GraphData {
   // The last three files stay unconnected so "Hide disconnected" has an effect.
   const linked = Math.max(0, count - 3);
   for (let i = 0; i < linked; i++) {
-    for (let k = 0, edges = 1 + pick(3); k < edges; k++) {
+    for (let k = 0, made = 0, edges = perNode ?? 1 + pick(3); made < edges && k < (perNode ? edges * 4 : edges); k++) {
       const local = next() < 0.6;
       const j = local ? (i + FOLDERS.length * (1 + pick(5))) % linked : pick(linked);
       const key = `${i}>${j}`;
       if (i === j || seen.has(key)) continue;
       seen.add(key);
+      made++;
       links.push({ source: nodes[i]!.id, target: nodes[j]!.id });
     }
   }

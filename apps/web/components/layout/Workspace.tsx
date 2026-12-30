@@ -26,6 +26,11 @@ export function Workspace() {
   const [demo, setDemo] = useState<GraphData | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   useEffect(() => {
+    // ?bench=N loads a seeded synthetic graph for performance runs.
+    const size = Number(new URLSearchParams(window.location.search).get("bench"));
+    if (size > 0 && size <= 10_000) setDemo(generateDemo(size, 7, 3));
+  }, []);
+  useEffect(() => {
     const close = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(null); };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
