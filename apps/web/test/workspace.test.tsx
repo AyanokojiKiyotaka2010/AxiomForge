@@ -10,7 +10,8 @@ it("renders the three regions with unbuilt controls disabled", () => {
   render(<Workspace />);
   expect(screen.getByRole("main")).toBeTruthy();
   expect(screen.getAllByRole("complementary")).toHaveLength(2);
-  for (const name of ["Analyze", "Open local", "Export", "Pull requests", "Settings", "Folder", "Code"])
+  for (const name of ["Open folder", "Open ZIP"]) expect(button(name).disabled).toBe(false);
+  for (const name of ["Analyze", "Export", "Pull requests", "Settings", "Folder", "Code"])
     expect(button(name).disabled).toBe(true);
 });
 

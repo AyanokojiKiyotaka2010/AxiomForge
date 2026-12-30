@@ -1,15 +1,19 @@
 "use client";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Header } from "./Header";
 import { TabPanel } from "./TabPanel";
 import { Selection } from "../graph/Selection";
+import { LocalLoader } from "../explorer/LocalLoader";
+import { FileTree, Overview } from "../explorer/Explorer";
+import type { Project } from "../../lib/engine/files";
+import { fileGraph, GRAPH_LIMIT } from "../../lib/engine/view";
 import { generateDemo, type GraphData } from "../../lib/graph/model";
 
 const GraphView = lazy(() => import("../graph/GraphView"));
 
 const sidebarTabs = [
   { name: "Overview", empty: "No repository analysed. Health, files, functions, dependencies and lines of code appear after analysis." },
-  { name: "Files", empty: "No files loaded. Local folders arrive in Phase 03." },
+  { name: "Files", empty: "No files loaded. Open a folder or ZIP." },
   { name: "Recents", empty: "No recent sessions. History arrives in Phase 04." },
 ];
 const inspectorTabs = [
@@ -25,6 +29,14 @@ export function Workspace() {
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [demo, setDemo] = useState<GraphData | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
+  const [project, setProject] = useState<Project | null>(null);
+  const graph = useMemo(() => (project ? fileGraph(project.files) : null), [project]);
+  const open = (next: Project) => { setDemo(null); setSelected([]); setProject(next); };
+  const data = graph ?? demo;
+  const picked = project?.files.find((f) => f.path === selected[0]);
+  const tabs = !project ? sidebarTabs : sidebarTabs.map((t) =>
+    t.name === "Overview" ? { ...t, content: <Overview project={project} /> }
+    : t.name === "Files" ? { ...t, content: <FileTree key={project.name} project={project} onSelect={(p) => setSelected([p])} /> } : t);
   useEffect(() => {
     // ?bench=N loads a seeded synthetic graph for performance runs.
     const size = Number(new URLSearchParams(window.location.search).get("bench"));
@@ -42,32 +54,33 @@ export function Workspace() {
   );
   return (
     <div className="flex h-dvh flex-col">
-      <Header />
+      <Header local={<LocalLoader onLoad={open} />} />
       <div className="relative grid min-h-0 flex-1 grid-cols-1 xl:grid-cols-[17%_59%_24%]">
         <aside aria-label="Repository" className={side("sidebar", "left-0 border-r border-line")}>
           <button className="m-2 xl:hidden" onClick={() => setDrawer(null)}>Close</button>
-          <TabPanel label="Repository" tabs={sidebarTabs} />
+          <TabPanel label="Repository" tabs={tabs} />
         </aside>
         <main aria-label="Architecture graph" className="relative flex min-h-0 flex-col">
           <div className="flex flex-wrap items-center justify-between gap-2 p-2">
             {toggle("sidebar", "Repository")}
             <div className="mx-auto flex gap-1" role="group" aria-label="Graph mode">
               {["Folder", "Layer", "Churn", "Blast", "Code"].map((m) => (
-                <button key={m} disabled={!(demo && m === "Folder")} aria-pressed={!!demo && m === "Folder"}>{m}</button>
+                <button key={m} disabled={!(data && m === "Folder")} aria-pressed={!!data && m === "Folder"}>{m}</button>
               ))}
             </div>
             {toggle("inspector", "Inspector")}
           </div>
-          {demo ? (
+          {data && data.nodes.length > 0 ? (
             <Suspense fallback={<p role="status" className="flex-1 p-6 text-muted">Loading graph…</p>}>
-              <button className="mx-2 mb-2 self-start" onClick={() => { setDemo(null); setSelected([]); }}>Exit demo</button>
-              <GraphView data={demo} selected={selected} onSelect={setSelected} />
+              <button className="mx-2 mb-2 self-start" onClick={() => { setDemo(null); setProject(null); setSelected([]); }}>{project ? "Close project" : "Exit demo"}</button>
+              <GraphView data={data} selected={selected} onSelect={setSelected}
+                notice={project ? `${project.name}: dependencies not analysed yet${project.files.length > GRAPH_LIMIT ? `; first ${GRAPH_LIMIT} files drawn` : ""}` : undefined} />
             </Suspense>
           ) : (
             <>
               <div className="grid flex-1 place-items-center p-6 text-center text-muted">
                 <div>
-                  <p className="mb-3">No repository loaded.</p>
+                  <p className="mb-3">{project ? "No readable files. See the skipped list in the Files tab." : "No repository loaded."}</p>
                   <button onClick={() => setDemo(generateDemo())}>Load demo data</button>
                 </div>
               </div>
@@ -77,7 +90,8 @@ export function Workspace() {
         </main>
         <aside aria-label="Inspector" className={side("inspector", "right-0 border-l border-line")}>
           <button className="m-2 xl:hidden" onClick={() => setDrawer(null)}>Close</button>
-          {demo && selected.length > 0 && <Selection data={demo} selected={selected} onSelect={setSelected} />}
+          {picked && <div className="border-b border-line p-4 font-mono text-[11px]"><p className="break-all text-ink">{picked.path}</p><p>{picked.language}, {picked.lines} lines, {picked.bytes} bytes</p></div>}
+          {!project && demo && selected.length > 0 && <Selection data={demo} selected={selected} onSelect={setSelected} />}
           <TabPanel label="Inspector" tabs={inspectorTabs} />
         </aside>
       </div>

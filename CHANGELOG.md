@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 03
+- Local folder and ZIP ingestion, coverage report, file tree.
+
 ## Phase 02B
 - Faster large-graph layout and bulk position update; selection measured as 95th percentile.
 - Folder hulls, hub labels, interactive minimap and `npm run perf` benchmark.

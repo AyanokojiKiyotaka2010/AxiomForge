@@ -1,5 +1,5 @@
 # Handoff
 
-1. User applies the 02B ZIP, runs `npm ci` and `npm run verify`, then the benchmark in docs/performance.md.
-2. If gating budgets pass and the minimap behaves, merge and tag `phase-02b-accepted`.
-3. Next, only after authorisation: Phase 03 (local ingestion).
+1. User applies the Phase 03 ZIP, runs `npm ci` and `npm run verify`, then opens a real project.
+2. If tree and counts are right, merge and tag `phase-03-accepted`.
+3. Next, only after authorisation: Phase 04 (public GitHub ingestion), reusing `apps/web/lib/engine`.

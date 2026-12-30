@@ -6,7 +6,7 @@ const later = (label: string, phase: string) => (
   <button key={label} disabled title={`Arrives in Phase ${phase}`}>{label}</button>
 );
 
-export function Header() {
+export function Header({ local }: { local?: React.ReactNode }) {
   const [value, setValue] = useState("");
   const [message, setMessage] = useState("");
   const check = () => {
@@ -32,7 +32,7 @@ export function Header() {
         <p role="status" className="h-4 text-[11px] text-muted">{message || "Press Enter to check an address."}</p>
       </div>
       <nav aria-label="Tools" className="flex flex-wrap gap-2">
-        {later("Open local", "03")}{later("Export", "10")}{later("Pull requests", "20")}{later("Settings", "24")}
+        {local ?? later("Open local", "03")}{later("Export", "10")}{later("Pull requests", "20")}{later("Settings", "24")}
       </nav>
     </header>
   );

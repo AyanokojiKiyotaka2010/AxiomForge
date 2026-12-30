@@ -6,9 +6,9 @@ import { attachOverlay, MINI } from "./overlay";
 import { folderColor, type GraphData } from "../../lib/graph/model";
 import { highlighted, search, toggleSelection, visibleNodes, type Direction } from "../../lib/graph/queries";
 
-interface Props { data: GraphData; selected: string[]; onSelect: (ids: string[]) => void }
+interface Props { data: GraphData; selected: string[]; onSelect: (ids: string[]) => void; notice?: string }
 
-export default function GraphView({ data, selected, onSelect }: Props) {
+export default function GraphView({ data, selected, onSelect, notice = "DEMO DATA: synthetic files, not a real repository" }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const sigma = useRef<Sigma | null>(null);
   // The most connected files keep their label; others appear as you zoom in.
@@ -181,7 +181,7 @@ export default function GraphView({ data, selected, onSelect }: Props) {
       </div>
       <div className="relative min-h-0 flex-1">
         <div ref={box} data-testid="graph-canvas" className="absolute inset-0" />
-        <p className="pointer-events-none absolute left-3 top-2 border border-[#ffad45] bg-bg px-2 py-1 font-mono text-[11px] text-[#ffad45]">DEMO DATA: synthetic files, not a real repository</p>
+        <p className="pointer-events-none absolute left-3 top-2 border border-[#ffad45] bg-bg px-2 py-1 font-mono text-[11px] text-[#ffad45]">{notice}</p>
         <canvas ref={mini} data-testid="minimap" width={MINI.width} height={MINI.height} aria-label="Minimap"
           className="absolute bottom-2 right-2 cursor-pointer touch-none border border-line bg-panel" />
         {status && <p role="status" className="absolute inset-x-0 top-10 text-center text-muted">{status}</p>}

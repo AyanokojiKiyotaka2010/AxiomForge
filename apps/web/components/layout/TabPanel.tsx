@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-export interface Tab { name: string; empty: string }
+export interface Tab { name: string; empty: string; content?: React.ReactNode }
 
 export function TabPanel({ label, tabs }: { label: string; tabs: Tab[] }) {
   const [active, setActive] = useState(0);
@@ -15,7 +15,7 @@ export function TabPanel({ label, tabs }: { label: string; tabs: Tab[] }) {
           </button>
         ))}
       </div>
-      <div role="tabpanel" className="p-4 text-muted">{tabs[active]?.empty}</div>
+      <div role="tabpanel" className="p-4 text-muted">{tabs[active]?.content ?? tabs[active]?.empty}</div>
     </>
   );
 }

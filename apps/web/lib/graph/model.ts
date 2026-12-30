@@ -4,7 +4,7 @@ export interface GraphData { nodes: GraphNode[]; links: GraphLink[] }
 
 const FOLDERS = ["app", "components", "components/forms", "api", "services", "domain", "db", "utils", "config", "tests", "scripts", "docs"];
 export const PALETTE = ["#00e5a0", "#29c8e8", "#ffad45", "#ff626d", "#55a9f2", "#b48cff", "#f27bc0", "#d7e05a", "#5fd4c4", "#ff8a5c", "#8fa3ff", "#9fd36a"];
-export const folderColor = (folder: string) => PALETTE[Math.max(0, FOLDERS.indexOf(folder)) % PALETTE.length]!;
+export const folderColor = (folder: string) => PALETTE[(FOLDERS.includes(folder) ? FOLDERS.indexOf(folder) : [...folder].reduce((n, c) => n + c.charCodeAt(0), 0)) % PALETTE.length]!;
 
 /** Small seeded PRNG (mulberry32) so demo and benchmark graphs are reproducible. */
 function random(seed: number) {
