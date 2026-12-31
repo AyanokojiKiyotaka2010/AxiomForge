@@ -6,6 +6,7 @@ import { Selection } from "../graph/Selection";
 import { useGitHub } from "../explorer/useGitHub";
 import { readRecents, saveRecents, type Recent } from "../../lib/recents";
 import type { RepoMeta } from "../../lib/engine/github";
+import { Symbols, SymbolSearch } from "../graph/Symbols";
 import { LocalLoader } from "../explorer/LocalLoader";
 import { FileTree, Overview } from "../explorer/Explorer";
 import type { Project } from "../../lib/engine/files";
@@ -45,6 +46,8 @@ export function Workspace() {
   });
   const open = (next: Project) => { github.cancel(); show(next, null); };
   const data = graph ?? demo;
+  const [line, setLine] = useState(0);
+  const openAt = (path: string, at: number) => { setSelected([path]); setLine(at); };
   const picked = project?.files.find((f) => f.path === selected[0]);
   const history = recents.length > 0 ? (
     <>
@@ -60,7 +63,7 @@ export function Workspace() {
     t.name === "Recents" ? { ...t, content: history }
     : !project ? t
     : t.name === "Overview" ? { ...t, content: <Overview project={project} meta={meta} /> }
-    : t.name === "Files" ? { ...t, content: <FileTree key={meta?.sha ?? project.name} project={project} onSelect={(p) => setSelected([p])} /> } : t);
+    : t.name === "Files" ? { ...t, content: <>{project.deps && <SymbolSearch deps={project.deps} onOpen={openAt} />}<FileTree key={meta?.sha ?? project.name} project={project} onSelect={(p) => openAt(p, 0)} /></> } : t);
   useEffect(() => {
     // ?bench=N loads a seeded synthetic graph for performance runs.
     const size = Number(new URLSearchParams(window.location.search).get("bench"));
@@ -115,7 +118,8 @@ export function Workspace() {
         <aside aria-label="Inspector" className={side("inspector", "right-0 border-l border-line")}>
           <button className="m-2 xl:hidden" onClick={() => setDrawer(null)}>Close</button>
           {picked && <div className="border-b border-line p-4 font-mono text-[11px]"><p className="break-all text-ink">{picked.path}</p><p>{picked.language}, {picked.lines} lines, {picked.bytes} bytes</p></div>}
-          {data && (!project || project.deps) && selected.length > 0 && <Selection data={data} selected={selected} onSelect={setSelected} />}
+          {picked && project?.deps && <Symbols deps={project.deps} path={picked.path} line={line} onOpen={openAt} />}
+          {data && (!project || project.deps) && selected.length > 0 && <Selection demo={!project} data={data} selected={selected} onSelect={setSelected} />}
           <TabPanel label="Inspector" tabs={inspectorTabs} />
         </aside>
       </div>

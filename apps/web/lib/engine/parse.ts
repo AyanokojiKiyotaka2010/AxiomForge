@@ -1,7 +1,8 @@
 import { Language, Parser, type Node } from "web-tree-sitter";
+import { bindings, symbols, type Binding, type Sym } from "./symbols";
 
 export const SOURCE = /\.(tsx?|jsx?|mjs|cjs|mts|cts)$/i;
-export interface Parsed { specifiers: string[]; dynamic: number; errors: boolean }
+export interface Parsed { specifiers: string[]; dynamic: number; errors: boolean; symbols: Sym[]; bindings: Binding[] }
 
 /** `wasm` maps a .wasm file name to a URL (browser) or path (tests). */
 export async function createParser(wasm: (file: string) => string) {
@@ -13,7 +14,9 @@ export async function createParser(wasm: (file: string) => string) {
   return (path: string, text: string): Parsed => {
     parser.setLanguage(/\.tsx$/i.test(path) ? tsx! : /\.[mc]?ts$/i.test(path) ? ts! : js!);
     const tree = parser.parse(text)!;
-    const out: Parsed = { specifiers: [], dynamic: 0, errors: tree.rootNode.hasError };
+    const out: Parsed = { specifiers: [], dynamic: 0, errors: tree.rootNode.hasError, symbols: symbols(tree.rootNode), bindings: bindings(tree.rootNode) };
+    for (const b of out.bindings) if (b.reexport && !b.from) for (const s of out.symbols)
+      if (s.depth === 0 && s.name === b.imported) { s.exported = true; if (b.local === "default") s.isDefault = true; }
     for (const node of tree.rootNode.descendantsOfType(["import_statement", "export_statement", "import_require_clause", "call_expression"])) {
       if (!node) continue;
       if (node.type !== "call_expression") {

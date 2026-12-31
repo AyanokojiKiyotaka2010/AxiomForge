@@ -19,6 +19,7 @@ self.onmessage = async ({ data }: MessageEvent<Source>) => {
           if (parsed.size % 100 === 0) self.postMessage({ done: parsed.size });
         }
         project.deps = analyse(project.files.map((f) => f.path), parsed, configs);
+        project.deps.sources = Object.fromEntries([...parsed.keys()].map((p) => [p, decoder.decode(texts.get(p))]));
       }
     } catch (e) {
       project.depsError = e instanceof Error ? e.message : "The parser failed.";

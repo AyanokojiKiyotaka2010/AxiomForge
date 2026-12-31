@@ -1,7 +1,7 @@
 import type { GraphData } from "../../lib/graph/model";
 import { neighbours } from "../../lib/graph/queries";
 
-export function Selection({ data, selected, onSelect }: { data: GraphData; selected: string[]; onSelect: (ids: string[]) => void }) {
+export function Selection({ data, selected, onSelect, demo = false }: { data: GraphData; selected: string[]; onSelect: (ids: string[]) => void; demo?: boolean }) {
   const list = (title: string, ids: string[]) => (
     <>
       <h3 className="mt-2 text-muted">{title} ({ids.length})</h3>
@@ -10,7 +10,7 @@ export function Selection({ data, selected, onSelect }: { data: GraphData; selec
   );
   return (
     <section aria-label="Selection" className="max-h-1/2 overflow-auto border-b border-line p-3 font-mono text-[11px]">
-      <p className="text-[#ffad45]">DEMO DATA</p>
+      {demo && <p className="text-[#ffad45]">DEMO DATA</p>}
       {selected.length === 1 ? (
         <>
           <h2 className="break-all text-accent">{selected[0]}</h2>

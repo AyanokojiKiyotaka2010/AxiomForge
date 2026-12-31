@@ -1,5 +1,9 @@
 # Changelog
 
+## Phase 05B
+- Symbol extraction, inheritance links, symbol search and source preview.
+- Fixed: the selection panel labelled real projects as demo data.
+
 ## Phase 05A
 - Tree-sitter import analysis, real dependency links, cycles and depth. Labels only on imported files.
 
