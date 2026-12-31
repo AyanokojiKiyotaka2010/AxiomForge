@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 06
+- Code metrics, findings, Issues tab. GitHub sync added to the plan as 10B.
+
 ## Phase 05C
 - Function-call resolution with confidence labels and transitive callers.
 

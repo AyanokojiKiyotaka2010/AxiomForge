@@ -1,9 +1,8 @@
 # Project status
 
-Phases 01–05B: accepted (tags `phase-0*-accepted`).
-Phase 05C (function-call resolution): delivered, **not yet accepted**.
+Phases 01–05C: accepted (tags `phase-0*-accepted`).
+Phase 06 (metrics and findings): delivered, **not yet accepted**.
 
-Working: calls within and across files through imports, aliases, re-exports and namespaces, scope shadowing,
-class members, JSX component use, direct and transitive callers, resolved / probable / unresolved labels.
-Limits: no type information, so most object method calls are probable or unresolved. Functions passed as
-values are not calls. Method calls with no project method of that name are counted as built-in.
+Working: line breakdown, complexity, nesting, large files, coupling, cycles, exact duplicates, possibly unused
+functions, test links, Issues tab with thresholds, graph highlight and source lines. See docs/metrics.md.
+Limits: JS/TS only. Findings are not saved. Renamed duplicates are not detected.

@@ -1,9 +1,10 @@
 import { Language, Parser, type Node } from "web-tree-sitter";
+import { measure, type FileMetrics } from "./metrics";
 import { callSites, type Site } from "./calls";
 import { bindings, symbols, type Binding, type Sym } from "./symbols";
 
 export const SOURCE = /\.(tsx?|jsx?|mjs|cjs|mts|cts)$/i;
-export interface Parsed { specifiers: string[]; dynamic: number; errors: boolean; symbols: Sym[]; bindings: Binding[]; calls: Site[] }
+export interface Parsed { specifiers: string[]; dynamic: number; errors: boolean; symbols: Sym[]; bindings: Binding[]; calls: Site[]; metrics: FileMetrics }
 
 /** `wasm` maps a .wasm file name to a URL (browser) or path (tests). */
 export async function createParser(wasm: (file: string) => string) {
@@ -16,7 +17,7 @@ export async function createParser(wasm: (file: string) => string) {
     parser.setLanguage(/\.tsx$/i.test(path) ? tsx! : /\.[mc]?ts$/i.test(path) ? ts! : js!);
     const tree = parser.parse(text)!;
     const index = new Map<number, number>();
-    const out: Parsed = { specifiers: [], dynamic: 0, errors: tree.rootNode.hasError, symbols: symbols(tree.rootNode, index), bindings: bindings(tree.rootNode), calls: [] };
+    const out: Parsed = { specifiers: [], dynamic: 0, errors: tree.rootNode.hasError, symbols: symbols(tree.rootNode, index), bindings: bindings(tree.rootNode), calls: [], metrics: measure(tree.rootNode, text, index) };
     out.calls = callSites(tree.rootNode, index);
     for (const b of out.bindings) if (b.reexport && !b.from) for (const s of out.symbols)
       if (s.depth === 0 && s.name === b.imported) { s.exported = true; if (b.local === "default") s.isDefault = true; }

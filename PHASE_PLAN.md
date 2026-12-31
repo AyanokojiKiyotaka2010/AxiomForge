@@ -1,6 +1,6 @@
 # Axiom Forge: Phase Plan (revision 2)
 
-**Status: APPROVED. Phase 05C delivered, awaiting your acceptance.**
+**Status: APPROVED. Phase 06 delivered, awaiting your acceptance.**
 
 ## Starting point
 
@@ -117,6 +117,7 @@ The first two columns are gating; the third is gating unless you agree a recorde
 | 08 | Health, layers and blast radius | M | 06 | 07 (M) |
 | 09 | Security and patterns | M | 06 | 08 (M) |
 | 10 | History, code view and export | M | 08, 09 | 09 (M) |
+| 10B | GitHub sync | M | 04, 10 | New |
 | 11 | Python support | M | 06 | 10 (M) |
 | 12 | Persistence | M | 06, 07 | 11 (L), split |
 | 13 | Authentication and user isolation | M | 12 | 11 (L), split |
@@ -302,6 +303,14 @@ The first two columns are gating; the third is gating unless you agree a recorde
 - **Accept when:** History limits are disclosed; reports include SHA, coverage and limitations.
 - **Risks:** Per-file history uses many API calls; may require a token.
 - **Delivery:** `Axiom-Forge-Phase-10-History-Export.zip` · `feat/phase-10-history-export` · `feat(phase-10): add history, code view and exports`
+
+## Phase 10B: GitHub sync (M)
+
+- **Objective:** Keep a loaded repository current and show what changed. Read-only; never pushes.
+- **Features:** Newer-commit notice, one-click refresh to the latest commit, compare two commits (files, dependencies, calls).
+- **Depends on:** 04, 10.
+- **Accept when:** A new commit on the branch is detected; comparison matches `git diff --name-status`.
+- **Delivery:** `Axiom-Forge-Phase-10B-GitHub-Sync.zip` · `feat/phase-10b-github-sync` · `feat(phase-10b): add GitHub sync`
 
 ## Phase 11: Python support (M)
 

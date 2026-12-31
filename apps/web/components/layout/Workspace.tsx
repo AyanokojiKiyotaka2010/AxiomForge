@@ -6,6 +6,7 @@ import { Selection } from "../graph/Selection";
 import { useGitHub } from "../explorer/useGitHub";
 import { readRecents, saveRecents, type Recent } from "../../lib/recents";
 import type { RepoMeta } from "../../lib/engine/github";
+import { Issues } from "../issues/Issues";
 import { Symbols, SymbolSearch } from "../graph/Symbols";
 import { LocalLoader } from "../explorer/LocalLoader";
 import { FileTree, Overview } from "../explorer/Explorer";
@@ -21,7 +22,7 @@ const sidebarTabs = [
   { name: "Recents", empty: "No recent sessions. Analysed repositories appear here." },
 ];
 const inspectorTabs = [
-  { name: "Issues", empty: "No findings. Code analysis arrives in Phase 06." },
+  { name: "Issues", empty: "Load a JavaScript or TypeScript project to see findings." },
   { name: "Patterns", empty: "Pattern detection arrives in Phase 09." },
   { name: "Security", empty: "Security scanning is not available yet (Phase 09). Nothing has been checked." },
   { name: "Actions", empty: "No tasks. Background jobs arrive in Phase 14." },
@@ -48,6 +49,10 @@ export function Workspace() {
   const data = graph ?? demo;
   const [line, setLine] = useState(0);
   const openAt = (path: string, at: number) => { setSelected([path]); setLine(at); };
+  const showIssue = (paths: string[], at: number) => { setSelected(paths); setLine(at); };
+  const deps = project?.deps;
+  const panel = useMemo(() => inspectorTabs.map((t) => (t.name === "Issues" && deps
+    ? { ...t, content: <Issues key={meta?.sha ?? project.name} deps={deps} onShow={showIssue} /> } : t)), [deps, meta, project]);
   const picked = project?.files.find((f) => f.path === selected[0]);
   const history = recents.length > 0 ? (
     <>
@@ -120,7 +125,7 @@ export function Workspace() {
           {picked && <div className="border-b border-line p-4 font-mono text-[11px]"><p className="break-all text-ink">{picked.path}</p><p>{picked.language}, {picked.lines} lines, {picked.bytes} bytes</p></div>}
           {picked && project?.deps && <Symbols deps={project.deps} path={picked.path} line={line} onOpen={openAt} />}
           {data && (!project || project.deps) && selected.length > 0 && <Selection demo={!project} data={data} selected={selected} onSelect={setSelected} />}
-          <TabPanel label="Inspector" tabs={inspectorTabs} />
+          <TabPanel label="Inspector" tabs={panel} />
         </aside>
       </div>
     </div>

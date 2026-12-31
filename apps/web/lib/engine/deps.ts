@@ -1,6 +1,7 @@
 import type { GraphLink } from "../graph/model";
 import { SOURCE, type Parsed } from "./parse";
 import { resolveCalls, type Call } from "./resolve-calls";
+import type { FileMetrics } from "./metrics";
 import type { Sym } from "./symbols";
 
 export interface Target { name: string; path: string | null; line: number }
@@ -10,7 +11,7 @@ export const isConfig = (path: string) => /(^|\/)(package\.json|[tj]sconfig[^/]*
 export interface Deps {
   links: GraphLink[]; parsed: number; parseErrors: string[]; unresolved: { from: string; spec: string }[];
   external: number; dynamic: number; cycles: string[][]; depth: number;
-  calls: Call[]; externalCalls: number;
+  calls: Call[]; externalCalls: number; metrics: Record<string, FileMetrics>;
   symbols: Record<string, Sym[]>; heritage: Heritage[]; sources?: Record<string, string>;
 }
 
@@ -72,7 +73,7 @@ export function analyse(paths: string[], parsed: Map<string, Parsed>, configs: M
     return tries.map((t) => find(join(pkg.dir, t))).find(Boolean);
   };
 
-  const out: Deps = { links: [], parsed: parsed.size, parseErrors: [], unresolved: [], external: 0, dynamic: 0, cycles: [], depth: 0, symbols: {}, heritage: [], calls: [], externalCalls: 0 };
+  const out: Deps = { links: [], parsed: parsed.size, parseErrors: [], unresolved: [], external: 0, dynamic: 0, cycles: [], depth: 0, symbols: {}, heritage: [], calls: [], externalCalls: 0, metrics: {} };
   const next = new Map<string, Set<string>>();
   for (const [from, file] of parsed) {
     if (file.errors) out.parseErrors.push(from);
@@ -113,6 +114,7 @@ export function analyse(paths: string[], parsed: Map<string, Parsed>, configs: M
     (path, spec) => resolve(path, spec) ?? null));
   for (const [path, file] of parsed) {
     out.symbols[path] = file.symbols;
+    out.metrics[path] = file.metrics;
     for (const s of file.symbols) for (const type of ["extends", "implements"] as const) for (const name of s[type])
       out.heritage.push({ path, line: s.line, name: s.name, type, target: { name, path: null, line: 0, ...locate(path, name, false, new Set()) } });
   }
