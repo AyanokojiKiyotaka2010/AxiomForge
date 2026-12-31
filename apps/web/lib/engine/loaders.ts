@@ -10,14 +10,14 @@ export type Source =
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
-export async function load(source: Source, progress: (done: number) => void = () => {}): Promise<Project> {
+export async function load(source: Source, progress: (done: number) => void = () => {}, keep: (path: string, data: Uint8Array) => void = () => {}): Promise<Project> {
   const c = collector(source.kind === "handle" ? source.handle.name : source.name);
   let done = 0;
   const tick = () => { if (++done % 100 === 0) progress(done); };
   const read = async (path: string, file: Blob) => {
     tick();
     if (!c.check(path, file.size)) return;
-    try { c.take(path, await bytes(file)); } catch { c.skip(path, "could not be read"); }
+    try { const data = await bytes(file); c.take(path, data); keep(path, data); } catch { c.skip(path, "could not be read"); }
   };
 
   if (source.kind === "files") for (const f of source.files) await read(f.path, f.file);
@@ -44,7 +44,7 @@ export async function load(source: Source, progress: (done: number) => void = ()
         return c.check(strip(entry.name), entry.originalSize);
       },
     });
-    for (const [path, data] of Object.entries(out)) c.take(strip(path), data);
+    for (const [path, data] of Object.entries(out)) { c.take(strip(path), data); keep(strip(path), data); }
   }
   c.project.files.sort((a, b) => a.path.localeCompare(b.path));
   return c.project;

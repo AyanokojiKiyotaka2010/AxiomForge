@@ -1,7 +1,7 @@
 export const LIMITS = { fileBytes: 1_000_000, files: 10_000, totalBytes: 200_000_000, zipBytes: 200_000_000, zipEntries: 50_000 };
 export interface SourceFile { path: string; language: string; lines: number; bytes: number }
 export interface Skipped { path: string; reason: string }
-export interface Project { name: string; files: SourceFile[]; skipped: Skipped[] }
+export interface Project { name: string; files: SourceFile[]; skipped: Skipped[]; deps?: import("./deps").Deps; depsError?: string }
 
 export const EXCLUDED_DIRS = new Set(["node_modules", ".git", ".next", "dist", "build", "coverage", "vendor", "__pycache__", ".venv", "target"]);
 const SECRET = /(^|\/)(\.env[^/]*|id_rsa|id_ed25519)$|\.(pem|key|p12|pfx)$/i;

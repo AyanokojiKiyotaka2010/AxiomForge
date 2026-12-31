@@ -33,7 +33,7 @@ export function Workspace() {
   const [demo, setDemo] = useState<GraphData | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [project, setProject] = useState<Project | null>(null);
-  const graph = useMemo(() => (project ? fileGraph(project.files) : null), [project]);
+  const graph = useMemo(() => (project ? fileGraph(project.files, project.deps?.links) : null), [project]);
   const [meta, setMeta] = useState<RepoMeta | null>(null);
   const [recents, setRecents] = useState<Recent[]>([]);
   useEffect(() => setRecents(readRecents()), []);
@@ -98,7 +98,7 @@ export function Workspace() {
             <Suspense fallback={<p role="status" className="flex-1 p-6 text-muted">Loading graph…</p>}>
               <button className="mx-2 mb-2 self-start" onClick={() => { setDemo(null); setProject(null); setSelected([]); }}>{project ? "Close project" : "Exit demo"}</button>
               <GraphView data={data} selected={selected} onSelect={setSelected}
-                notice={project ? `${project.name}: dependencies not analysed yet${project.files.length > GRAPH_LIMIT ? `; first ${GRAPH_LIMIT} files drawn` : ""}` : undefined} />
+                notice={project ? `${project.name}: ${project.deps ? "imports analysed for JS/TS only" : project.depsError ? "dependency analysis failed" : "no JS/TS files, dependencies not analysed"}${project.files.length > GRAPH_LIMIT ? `; first ${GRAPH_LIMIT} files drawn` : ""}` : undefined} />
             </Suspense>
           ) : (
             <>
@@ -115,7 +115,7 @@ export function Workspace() {
         <aside aria-label="Inspector" className={side("inspector", "right-0 border-l border-line")}>
           <button className="m-2 xl:hidden" onClick={() => setDrawer(null)}>Close</button>
           {picked && <div className="border-b border-line p-4 font-mono text-[11px]"><p className="break-all text-ink">{picked.path}</p><p>{picked.language}, {picked.lines} lines, {picked.bytes} bytes</p></div>}
-          {!project && demo && selected.length > 0 && <Selection data={demo} selected={selected} onSelect={setSelected} />}
+          {data && (!project || project.deps) && selected.length > 0 && <Selection data={data} selected={selected} onSelect={setSelected} />}
           <TabPanel label="Inspector" tabs={inspectorTabs} />
         </aside>
       </div>

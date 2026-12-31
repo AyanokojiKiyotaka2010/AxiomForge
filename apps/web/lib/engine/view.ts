@@ -1,4 +1,4 @@
-import type { GraphData } from "../graph/model";
+import type { GraphData, GraphLink } from "../graph/model";
 import type { SourceFile } from "./files";
 
 export interface Row { path: string; name: string; depth: number; dir: boolean }
@@ -32,17 +32,19 @@ export function treeRows(paths: string[], closed: Set<string>): Row[] {
 
 export const GRAPH_LIMIT = 5000;
 
-/** Files clustered by folder. No links: dependencies are not analysed yet. */
-export function fileGraph(files: SourceFile[]): GraphData {
+/** Files clustered by folder. A file grows with the number of files that import it. */
+export function fileGraph(files: SourceFile[], links: GraphLink[] = []): GraphData {
+  const fanIn = new Map<string, number>();
+  for (const l of links) fanIn.set(l.target, (fanIn.get(l.target) ?? 0) + 1);
   const folderOf = (path: string) => path.split("/").slice(0, -1).slice(0, 2).join("/") || ".";
   const shown = files.slice(0, GRAPH_LIMIT);
   const folders = [...new Set(shown.map((f) => folderOf(f.path)))];
   const radius = Math.max(500, Math.sqrt(shown.length) * 30);
   return {
-    links: [],
+    links: ((ids) => links.filter((l) => ids.has(l.source) && ids.has(l.target)))(new Set(shown.map((f) => f.path))),
     nodes: shown.map((f, i) => {
       const folder = folderOf(f.path), angle = (folders.indexOf(folder) / folders.length) * Math.PI * 2;
-      return { id: f.path, label: f.path.slice(f.path.lastIndexOf("/") + 1), folder, size: 4,
+      return { id: f.path, label: f.path.slice(f.path.lastIndexOf("/") + 1), folder, size: Math.min(14, 4 + (fanIn.get(f.path) ?? 0)),
         x: Math.cos(angle) * radius + ((i * 37) % 80), y: Math.sin(angle) * radius + ((i * 53) % 80) };
     }),
   };

@@ -55,6 +55,27 @@ const tally = <T,>(items: T[], key: (t: T) => string, amount: (t: T) => number) 
   return [...out].sort((a, b) => b[1] - a[1]);
 };
 
+function Dependencies({ project: { deps, depsError } }: { project: Project }) {
+  if (!deps) return <p className="mt-3">Dependencies not computed{depsError ? `: ${depsError}` : ": no JavaScript or TypeScript files."}</p>;
+  const list = (title: string, items: string[]) => items.length > 0 && (
+    <details><summary>{title} ({items.length})</summary>
+      {items.slice(0, 100).map((i, n) => <p key={n} className="break-all font-mono text-[11px]">{i}</p>)}
+      {items.length > 100 && <p>First 100 shown.</p>}
+    </details>
+  );
+  return (
+    <div className="mt-3">
+      <h3 className="text-ink">Dependencies (JS/TS)</h3>
+      <p>{deps.parsed} files parsed, {deps.links.length} links, longest chain {deps.depth}</p>
+      <p>{deps.external} package imports, {deps.dynamic} computed imports not followed</p>
+      {deps.cycles.length === 0 && <p>No cycles found.</p>}
+      {list("Cycles", deps.cycles.map((c) => c.join(" ↔ ")))}
+      {list("Unresolved imports", deps.unresolved.map((u) => `${u.from}: ${u.spec}`))}
+      {list("Files with parse errors", deps.parseErrors)}
+    </div>
+  );
+}
+
 export function Overview({ project, meta }: { project: Project; meta?: RepoMeta | null }) {
   const partial = project.skipped.some((s) => /limit|over 1 MB|could not be read/.test(s.reason));
   const lines = project.files.reduce((n, f) => n + f.lines, 0);
@@ -70,6 +91,7 @@ export function Overview({ project, meta }: { project: Project; meta?: RepoMeta 
       {meta && <><p className="break-all font-mono text-[11px]">{meta.ref} @ {meta.sha}</p><p>{meta.description}</p><p>{meta.stars.toLocaleString()} stars</p></>}
       {partial && <p className="text-[#ffad45]">Partial result: some files exceeded limits or could not be read.</p>}
       <p>{project.files.length.toLocaleString()} files, {lines.toLocaleString()} lines, {project.skipped.length.toLocaleString()} skipped entries</p>
+      <Dependencies project={project} />
       {section("Lines by language", tally(project.files, (f) => f.language, (f) => f.lines))}
       {section("Skipped by reason", tally(project.skipped, (s) => s.reason, () => 1))}
     </>

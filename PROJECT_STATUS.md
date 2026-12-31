@@ -1,9 +1,10 @@
 # Project status
 
-Phases 01–03: accepted (tags `phase-0*-accepted`).
-Phase 04 (public GitHub ingestion): delivered, **not yet accepted**.
+Phases 01–04: accepted (tags `phase-0*-accepted`).
+Phase 05A (AST parsing and import analysis): delivered, **not yet accepted**.
 
-Working: analyse a public repository by URL, branch, tag or SHA; commit and coverage shown; retry, cancel;
-local Recents list. The archive passes through the local server and is read in the browser.
-Limits: 50 MB archive, then the Phase 03 file limits. Submodules and Git LFS content are not included.
-Not built: private repositories, dependency analysis, AI, persistence.
+Working: Tree-sitter parsing of JS/TS in the load worker, relative, alias and workspace-package imports,
+links, fan-in sizing, cycles, depth, unresolved imports and parse errors.
+Not done from the plan: content-hash cache (every load re-parses).
+Resolution limits: tsconfig `extends` and bundler-specific aliases are not read. Other languages have no links.
+Open: graph budgets to be re-run on the reference machine.

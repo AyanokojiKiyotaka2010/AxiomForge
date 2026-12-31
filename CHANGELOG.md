@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 05A
+- Tree-sitter import analysis, real dependency links, cycles and depth. Labels only on imported files.
+
 ## Phase 04
 - Public GitHub ingestion, commit pinning, retry, local Recents.
 

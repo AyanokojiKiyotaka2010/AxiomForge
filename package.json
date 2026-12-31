@@ -16,7 +16,8 @@
     "test": "vitest run",
     "build": "npm run build -w @axiom/web",
     "verify": "npm run lint && npm run typecheck && npm test && npm run build",
-    "perf": "node perf/bench.mjs"
+    "perf": "node perf/bench.mjs",
+    "postinstall": "node scripts/copy-wasm.mjs"
   },
   "devDependencies": {
     "@testing-library/dom": "10.4.2",

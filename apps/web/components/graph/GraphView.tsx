@@ -12,7 +12,7 @@ export default function GraphView({ data, selected, onSelect, notice = "DEMO DAT
   const box = useRef<HTMLDivElement>(null);
   const sigma = useRef<Sigma | null>(null);
   // The most connected files keep their label; others appear as you zoom in.
-  const hubs = useMemo(() => new Set([...data.nodes].sort((a, b) => b.size - a.size).slice(0, 12).map((n) => n.id)), [data]);
+  const hubs = useMemo(() => new Set(data.nodes.filter((n) => n.size > 4).sort((a, b) => b.size - a.size).slice(0, 12).map((n) => n.id)), [data]);
   const searchBox = useRef<HTMLInputElement>(null);
   const mini = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<{ invalidate: () => void } | null>(null);
