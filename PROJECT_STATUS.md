@@ -1,9 +1,9 @@
 # Project status
 
-Phases 01–05A: accepted (tags `phase-0*-accepted`).
-Phase 05B (symbol extraction): delivered, **not yet accepted**.
+Phases 01–05B: accepted (tags `phase-0*-accepted`).
+Phase 05C (function-call resolution): delivered, **not yet accepted**.
 
-Working: functions (nested and anonymous too), methods, classes, interfaces, types, enums, line ranges,
-exports, extends/implements links through imports and re-exports, symbol list, search and source preview.
-Limits: JS/TS only. CommonJS `module.exports`, `ns.Name` heritage and generated code are not resolved.
-The drill-down is in the inspector; the graph's Code mode is still disabled.
+Working: calls within and across files through imports, aliases, re-exports and namespaces, scope shadowing,
+class members, JSX component use, direct and transitive callers, resolved / probable / unresolved labels.
+Limits: no type information, so most object method calls are probable or unresolved. Functions passed as
+values are not calls. Method calls with no project method of that name are counted as built-in.

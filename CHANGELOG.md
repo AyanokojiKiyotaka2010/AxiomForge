@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 05C
+- Function-call resolution with confidence labels and transitive callers.
+
 ## Phase 05B
 - Symbol extraction, inheritance links, symbol search and source preview.
 - Fixed: the selection panel labelled real projects as demo data.

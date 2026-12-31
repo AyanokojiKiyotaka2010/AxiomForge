@@ -55,6 +55,12 @@ const tally = <T,>(items: T[], key: (t: T) => string, amount: (t: T) => number) 
   return [...out].sort((a, b) => b[1] - a[1]);
 };
 
+function CallSummary({ deps }: { deps: NonNullable<Project["deps"]> }) {
+  const count = (status: string) => deps.calls.filter((c) => c.status === status).length;
+  const resolved = count("resolved"), probable = count("probable"), total = deps.calls.length;
+  return <p>Calls: {resolved} resolved, {probable} probable, {total - resolved - probable} unresolved ({total ? Math.round((resolved / total) * 100) : 0}% resolved); {deps.externalCalls} built-in or package calls not counted</p>;
+}
+
 function Dependencies({ project: { deps, depsError } }: { project: Project }) {
   if (!deps) return <p className="mt-3">Dependencies not computed{depsError ? `: ${depsError}` : ": no JavaScript or TypeScript files."}</p>;
   const list = (title: string, items: string[]) => items.length > 0 && (
@@ -68,6 +74,7 @@ function Dependencies({ project: { deps, depsError } }: { project: Project }) {
       <h3 className="text-ink">Dependencies (JS/TS)</h3>
       <p>{deps.parsed} files parsed, {deps.links.length} links, longest chain {deps.depth}</p>
       <p>{deps.external} package imports, {deps.dynamic} computed imports not followed</p>
+      <CallSummary deps={deps} />
       {deps.cycles.length === 0 && <p>No cycles found.</p>}
       {list("Cycles", deps.cycles.map((c) => c.join(" ↔ ")))}
       {list("Unresolved imports", deps.unresolved.map((u) => `${u.from}: ${u.spec}`))}

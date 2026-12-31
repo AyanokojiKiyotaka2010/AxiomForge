@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import type { Deps, Target } from "../../lib/engine/deps";
+import { callers, type Ref } from "../../lib/engine/resolve-calls";
 
 export type Open = (path: string, line: number) => void;
 
@@ -30,6 +31,14 @@ export function Symbols({ deps, path, line, onOpen }: { deps: Deps; path: string
   const links = (label: string, items: Target[]) => items.map((t, i) => t.path
     ? <button key={label + i} className="mr-1 !p-0 !px-1" onClick={() => onOpen(t.path!, t.line)}>{label} {t.name}</button>
     : <span key={label + i} className="mr-1">{label} {t.name} (not found here)</span>);
+  const jump = (ref: Ref, label: string, key: number) => {
+    const s = deps.symbols[ref.path]?.[ref.index];
+    return <button key={key} className="block w-full truncate !border-0 !bg-transparent !p-0 text-left" title={ref.path}
+      onClick={() => onOpen(ref.path, s?.line ?? 0)}>{s?.name ?? "(module level)"} <em>{label}</em></button>;
+  };
+  const index = shown ? list.indexOf(shown) : -1;
+  const up = shown ? callers(deps.calls, { path, index }) : [];
+  const down = deps.calls.filter((c) => c.from.path === path && c.from.index === index && index >= 0);
   return (
     <div className="border-b border-line p-4 font-mono text-[11px]">
       <p className="text-ink">{list.length} symbols</p>
@@ -44,6 +53,14 @@ export function Symbols({ deps, path, line, onOpen }: { deps: Deps; path: string
           </div>
         ))}
       </div>
+      {shown && (
+        <div className="mt-2 max-h-48 overflow-auto">
+          <p className="text-ink">Called by ({up.filter((c) => c.direct).length} direct, {up.filter((c) => !c.direct).length} indirect)</p>
+          {up.slice(0, 50).map((c, i) => jump(c.ref, `${c.direct ? "direct" : "indirect"}, ${c.sure ? "resolved" : "probable"}, ${c.ref.path}`, i))}
+          <p className="text-ink">Calls ({down.length} in this function)</p>
+          {down.slice(0, 50).map((c, i) => c.to ? jump(c.to, `line ${c.line}, ${c.status}`, i) : <p key={i}>{c.text} <em>line {c.line}, unresolved</em></p>)}
+        </div>
+      )}
       {shown && (
         <pre className="mt-2 max-h-72 overflow-auto border border-line p-1">
           {(deps.sources?.[path] ?? "").split("\n").slice(shown.line - 1, shown.end).map((text, i) => `${shown.line + i}  ${text}`).join("\n")}

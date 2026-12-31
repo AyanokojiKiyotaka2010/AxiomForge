@@ -40,7 +40,7 @@ function heritage(node: Node) {
 }
 
 /** Every function, method, class and type, including nested and anonymous functions. */
-export function symbols(root: Node): Sym[] {
+export function symbols(root: Node, index: Map<number, number> = new Map()): Sym[] {
   const out: Sym[] = [];
   const stack: [Node, number][] = [[root, 0]];
   while (stack.length) {
@@ -50,6 +50,7 @@ export function symbols(root: Node): Sym[] {
       let up = node.parent;
       while (up && ["variable_declarator", "lexical_declaration", "variable_declaration"].includes(up.type)) up = up.parent;
       const exported = up?.type === "export_statement";
+      index.set(node.id, out.length);
       out.push({ name: nameOf(node), kind, line: node.startPosition.row + 1, end: node.endPosition.row + 1, depth,
         exported, isDefault: exported && up!.children.some((c) => c?.type === "default"), ...heritage(node) });
     }

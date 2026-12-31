@@ -1,6 +1,6 @@
 # Axiom Forge: Phase Plan (revision 2)
 
-**Status: APPROVED. Phase 05B delivered, awaiting your acceptance.**
+**Status: APPROVED. Phase 05C delivered, awaiting your acceptance.**
 
 ## Starting point
 

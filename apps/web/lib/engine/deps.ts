@@ -1,5 +1,6 @@
 import type { GraphLink } from "../graph/model";
 import { SOURCE, type Parsed } from "./parse";
+import { resolveCalls, type Call } from "./resolve-calls";
 import type { Sym } from "./symbols";
 
 export interface Target { name: string; path: string | null; line: number }
@@ -9,6 +10,7 @@ export const isConfig = (path: string) => /(^|\/)(package\.json|[tj]sconfig[^/]*
 export interface Deps {
   links: GraphLink[]; parsed: number; parseErrors: string[]; unresolved: { from: string; spec: string }[];
   external: number; dynamic: number; cycles: string[][]; depth: number;
+  calls: Call[]; externalCalls: number;
   symbols: Record<string, Sym[]>; heritage: Heritage[]; sources?: Record<string, string>;
 }
 
@@ -70,7 +72,7 @@ export function analyse(paths: string[], parsed: Map<string, Parsed>, configs: M
     return tries.map((t) => find(join(pkg.dir, t))).find(Boolean);
   };
 
-  const out: Deps = { links: [], parsed: parsed.size, parseErrors: [], unresolved: [], external: 0, dynamic: 0, cycles: [], depth: 0, symbols: {}, heritage: [] };
+  const out: Deps = { links: [], parsed: parsed.size, parseErrors: [], unresolved: [], external: 0, dynamic: 0, cycles: [], depth: 0, symbols: {}, heritage: [], calls: [], externalCalls: 0 };
   const next = new Map<string, Set<string>>();
   for (const [from, file] of parsed) {
     if (file.errors) out.parseErrors.push(from);
@@ -86,25 +88,33 @@ export function analyse(paths: string[], parsed: Map<string, Parsed>, configs: M
   Object.assign(out, cyclesAndDepth(paths, next));
 
   /** Finds where a type name is declared, following imports and re-exports. */
-  const locate = (path: string, name: string, exportedOnly: boolean, seen: Set<string>): { path: string; line: number } | null => {
+  const locate = (path: string, name: string, exportedOnly: boolean, seen: Set<string>, kinds = ["class", "interface", "type"]): { path: string; line: number; index: number } | null => {
     const key = `${path}:${name}:${exportedOnly}`, file = parsed.get(path);
     if (!file || seen.has(key)) return null;
     seen.add(key);
-    const own = file.symbols.find((s) => s.depth === 0 && ["class", "interface", "type"].includes(s.kind) &&
+    const at = file.symbols.findIndex((s) => s.depth === 0 && kinds.includes(s.kind) &&
       (exportedOnly ? s.exported && (name === "default" ? s.isDefault : s.name === name) : s.name === name));
-    if (own) return { path, line: own.line };
+    if (at >= 0) return { path, line: file.symbols[at]!.line, index: at };
     for (const b of file.bindings) {
       if (!b.from || (exportedOnly ? !b.reexport : b.reexport) || (b.local !== name && b.local !== "*")) continue;
       const to = resolve(path, b.from);
-      const found = to ? locate(to, b.local === "*" ? name : b.imported, true, seen) : null;
+      const found = to ? locate(to, b.local === "*" ? name : b.imported, true, seen, kinds) : null;
       if (found) return found;
     }
     return null;
   };
+  // A leading "*" asks for an export of that file, as through a namespace import.
+  Object.assign(out, resolveCalls(parsed,
+    (path, name) => {
+      const found = locate(path, name.replace(/^\*/, ""), name.startsWith("*"), new Set(), ["function", "class"]);
+      return found && { path: found.path, index: found.index };
+    },
+    (path, spec) => resolve(path, spec) === null,
+    (path, spec) => resolve(path, spec) ?? null));
   for (const [path, file] of parsed) {
     out.symbols[path] = file.symbols;
     for (const s of file.symbols) for (const type of ["extends", "implements"] as const) for (const name of s[type])
-      out.heritage.push({ path, line: s.line, name: s.name, type, target: { name, ...(locate(path, name, false, new Set()) ?? { path: null, line: 0 }) } });
+      out.heritage.push({ path, line: s.line, name: s.name, type, target: { name, path: null, line: 0, ...locate(path, name, false, new Set()) } });
   }
   return out;
 }
