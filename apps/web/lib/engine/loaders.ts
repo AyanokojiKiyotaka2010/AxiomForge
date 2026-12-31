@@ -6,7 +6,7 @@ export interface FileHandle { name: string; kind: "file"; getFile(): Promise<Blo
 export type Source =
   | { kind: "handle"; handle: DirHandle }
   | { kind: "files"; name: string; files: { path: string; file: Blob }[] }
-  | { kind: "zip"; name: string; file: Blob };
+  | { kind: "zip"; name: string; file: Blob; stripRoot?: boolean };
 
 const bytes = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
 
@@ -34,16 +34,17 @@ export async function load(source: Source, progress: (done: number) => void = ()
   } else {
     if (source.file.size > LIMITS.zipBytes) throw new Error("The ZIP is larger than 200 MB.");
     let entries = 0;
+    const strip = source.stripRoot ? (path: string) => path.slice(path.indexOf("/") + 1) : (path: string) => path;
     // The filter runs before decompression, so oversized entries are never expanded.
     const out = unzipSync(await bytes(source.file), {
       filter: (entry) => {
         if (++entries > LIMITS.zipEntries) throw new Error("The ZIP has too many entries.");
         if (entry.name.endsWith("/")) return false;
         tick();
-        return c.check(entry.name, entry.originalSize);
+        return c.check(strip(entry.name), entry.originalSize);
       },
     });
-    for (const [path, data] of Object.entries(out)) c.take(path, data);
+    for (const [path, data] of Object.entries(out)) c.take(strip(path), data);
   }
   c.project.files.sort((a, b) => a.path.localeCompare(b.path));
   return c.project;

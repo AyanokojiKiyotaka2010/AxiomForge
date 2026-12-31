@@ -1,11 +1,9 @@
 # Project status
 
-Phases 01, 02A, 02B: accepted (tags `phase-0*-accepted`).
-Phase 03 (local ingestion): delivered, **not yet accepted**.
+Phases 01–03: accepted (tags `phase-0*-accepted`).
+Phase 04 (public GitHub ingestion): delivered, **not yet accepted**.
 
-Working: folder (picker or fallback upload) and ZIP loading in a worker, cancel, exclusions with reasons,
-language and line counts, virtualised tree, files drawn by folder.
-Not built: dependency analysis, GitHub loading, AI, persistence. Nothing is saved between reloads.
-
-Limits: 1 MB per file, 10,000 files, 200 MB total, 5,000 files drawn.
-Open: not yet tried on a real project on the reference machine; CodeFlow screenshot never received.
+Working: analyse a public repository by URL, branch, tag or SHA; commit and coverage shown; retry, cancel;
+local Recents list. The archive passes through the local server and is read in the browser.
+Limits: 50 MB archive, then the Phase 03 file limits. Submodules and Git LFS content are not included.
+Not built: private repositories, dependency analysis, AI, persistence.

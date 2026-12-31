@@ -1,5 +1,8 @@
 # Changelog
 
+## Phase 04
+- Public GitHub ingestion, commit pinning, retry, local Recents.
+
 ## Phase 03
 - Local folder and ZIP ingestion, coverage report, file tree.
 

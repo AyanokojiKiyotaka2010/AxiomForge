@@ -1,6 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import type { Project } from "../../lib/engine/files";
+import type { RepoMeta } from "../../lib/engine/github";
 import { treeRows } from "../../lib/engine/view";
 
 const ROW = 20, SHOWN = 30;
@@ -54,7 +55,8 @@ const tally = <T,>(items: T[], key: (t: T) => string, amount: (t: T) => number) 
   return [...out].sort((a, b) => b[1] - a[1]);
 };
 
-export function Overview({ project }: { project: Project }) {
+export function Overview({ project, meta }: { project: Project; meta?: RepoMeta | null }) {
+  const partial = project.skipped.some((s) => /limit|over 1 MB|could not be read/.test(s.reason));
   const lines = project.files.reduce((n, f) => n + f.lines, 0);
   const section = (title: string, rows: [string, number][]) => (
     <>
@@ -65,6 +67,8 @@ export function Overview({ project }: { project: Project }) {
   return (
     <>
       <p className="text-ink">{project.name}</p>
+      {meta && <><p className="break-all font-mono text-[11px]">{meta.ref} @ {meta.sha}</p><p>{meta.description}</p><p>{meta.stars.toLocaleString()} stars</p></>}
+      {partial && <p className="text-[#ffad45]">Partial result: some files exceeded limits or could not be read.</p>}
       <p>{project.files.length.toLocaleString()} files, {lines.toLocaleString()} lines, {project.skipped.length.toLocaleString()} skipped entries</p>
       {section("Lines by language", tally(project.files, (f) => f.language, (f) => f.lines))}
       {section("Skipped by reason", tally(project.skipped, (s) => s.reason, () => 1))}

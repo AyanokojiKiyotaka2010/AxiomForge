@@ -3,6 +3,9 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Header } from "./Header";
 import { TabPanel } from "./TabPanel";
 import { Selection } from "../graph/Selection";
+import { useGitHub } from "../explorer/useGitHub";
+import { readRecents, saveRecents, type Recent } from "../../lib/recents";
+import type { RepoMeta } from "../../lib/engine/github";
 import { LocalLoader } from "../explorer/LocalLoader";
 import { FileTree, Overview } from "../explorer/Explorer";
 import type { Project } from "../../lib/engine/files";
@@ -14,7 +17,7 @@ const GraphView = lazy(() => import("../graph/GraphView"));
 const sidebarTabs = [
   { name: "Overview", empty: "No repository analysed. Health, files, functions, dependencies and lines of code appear after analysis." },
   { name: "Files", empty: "No files loaded. Open a folder or ZIP." },
-  { name: "Recents", empty: "No recent sessions. History arrives in Phase 04." },
+  { name: "Recents", empty: "No recent sessions. Analysed repositories appear here." },
 ];
 const inspectorTabs = [
   { name: "Issues", empty: "No findings. Code analysis arrives in Phase 06." },
@@ -31,12 +34,33 @@ export function Workspace() {
   const [selected, setSelected] = useState<string[]>([]);
   const [project, setProject] = useState<Project | null>(null);
   const graph = useMemo(() => (project ? fileGraph(project.files) : null), [project]);
-  const open = (next: Project) => { setDemo(null); setSelected([]); setProject(next); };
+  const [meta, setMeta] = useState<RepoMeta | null>(null);
+  const [recents, setRecents] = useState<Recent[]>([]);
+  useEffect(() => setRecents(readRecents()), []);
+  const show = (next: Project, from: RepoMeta | null) => { setDemo(null); setSelected([]); setProject(next); setMeta(from); };
+  const github = useGitHub((next, from) => {
+    show(next, from);
+    const list = [{ repo: from.name, ref: from.ref, sha: from.sha }, ...readRecents().filter((r) => r.sha !== from.sha || r.repo !== from.name)];
+    saveRecents(list); setRecents(list.slice(0, 10));
+  });
+  const open = (next: Project) => { github.cancel(); show(next, null); };
   const data = graph ?? demo;
   const picked = project?.files.find((f) => f.path === selected[0]);
-  const tabs = !project ? sidebarTabs : sidebarTabs.map((t) =>
-    t.name === "Overview" ? { ...t, content: <Overview project={project} /> }
-    : t.name === "Files" ? { ...t, content: <FileTree key={project.name} project={project} onSelect={(p) => setSelected([p])} /> } : t);
+  const history = recents.length > 0 ? (
+    <>
+      {recents.map((r) => (
+        <button key={r.repo + r.sha} className="mb-1 block w-full truncate text-left" onClick={() => github.analyze(r.repo, r.sha)}>
+          {r.repo} · {r.ref} · {r.sha.slice(0, 7)}
+        </button>
+      ))}
+      <button onClick={() => { saveRecents([]); setRecents([]); }}>Clear history</button>
+    </>
+  ) : undefined;
+  const tabs = sidebarTabs.map((t) =>
+    t.name === "Recents" ? { ...t, content: history }
+    : !project ? t
+    : t.name === "Overview" ? { ...t, content: <Overview project={project} meta={meta} /> }
+    : t.name === "Files" ? { ...t, content: <FileTree key={meta?.sha ?? project.name} project={project} onSelect={(p) => setSelected([p])} /> } : t);
   useEffect(() => {
     // ?bench=N loads a seeded synthetic graph for performance runs.
     const size = Number(new URLSearchParams(window.location.search).get("bench"));
@@ -54,7 +78,7 @@ export function Workspace() {
   );
   return (
     <div className="flex h-dvh flex-col">
-      <Header local={<LocalLoader onLoad={open} />} />
+      <Header local={<LocalLoader onLoad={open} />} github={github} />
       <div className="relative grid min-h-0 flex-1 grid-cols-1 xl:grid-cols-[17%_59%_24%]">
         <aside aria-label="Repository" className={side("sidebar", "left-0 border-r border-line")}>
           <button className="m-2 xl:hidden" onClick={() => setDrawer(null)}>Close</button>

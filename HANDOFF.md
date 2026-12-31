@@ -1,5 +1,7 @@
 # Handoff
 
-1. User applies the Phase 03 ZIP, runs `npm ci` and `npm run verify`, then opens a real project.
-2. If tree and counts are right, merge and tag `phase-03-accepted`.
-3. Next, only after authorisation: Phase 04 (public GitHub ingestion), reusing `apps/web/lib/engine`.
+1. User applies the Phase 04 ZIP, runs `npm run verify`, then analyses real public repositories.
+2. If commit and coverage are right, merge and tag `phase-04-accepted`.
+3. Next, only after authorisation: Phase 05A (AST parsing and import analysis).
+
+Optional `GITHUB_TOKEN` in `apps/web/.env.local` raises the rate limit. Never commit it.

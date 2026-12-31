@@ -25,9 +25,9 @@ it("switches tabs", () => {
 it("checks an address and resets", () => {
   render(<Workspace />);
   const input = screen.getByLabelText<HTMLInputElement>("Repository", { selector: "input" });
-  fireEvent.change(input, { target: { value: "facebook/react" } });
+  fireEvent.change(input, { target: { value: "not a repository" } });
   fireEvent.keyDown(input, { key: "Enter" });
-  expect(screen.getByRole("status").textContent).toContain("Recognised facebook/react");
+  expect(screen.getByRole("status").textContent).toContain("Enter owner/repository");
   fireEvent.click(button("Reset"));
   expect(input.value).toBe("");
 });
